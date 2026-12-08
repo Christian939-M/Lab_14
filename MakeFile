@@ -1,0 +1,12 @@
+CC = gcc
+
+all: Server Client
+
+Server: server_lab.c
+	$(CC) -o Server server_lab.c
+
+Client: client_lab.c
+	$(CC) -o Client client_lab.c
+
+clean:
+	rm  Server Client
