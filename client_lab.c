@@ -7,8 +7,9 @@
 #include <unistd.h>
 
 #define BUF_SIZE 256
-#define SERVER_IP "10.100.9.16"
-#define SERVER_PORT 8080
+#define MAX_ACCOUNTS 100
+#define SERVER_IP "172.20.10.6"
+#define SERVER_PORT 1234
 
 static void trim_newline(char *s)
 {
@@ -20,6 +21,7 @@ static void trim_newline(char *s)
 
 int main(void)
 {
+    
     int sock;
     struct sockaddr_in server_addr;
     char account[BUF_SIZE];
@@ -48,14 +50,19 @@ int main(void)
         return 1;
     }
 
-    printf("Enter account number: ");
-    if (!fgets(account, sizeof(account), stdin)) {
-        close(sock);
-        return 1;
+     printf("Enter account number: ");
+     if (!fgets(account, sizeof(account), stdin)) {
+         close(sock);
+         return 1;
     }
     trim_newline(account);
+    write(sock, account, MAX_ACCOUNTS);
+    int n = read(sock, resp, BUF_SIZE);
+    printf("Server response: %s\n", resp);
+
 
     while (1) {
+
         printf("Enter command (withdraw <amount>, deposit <amount>, balance, exit): ");
         if (!fgets(cmd, sizeof(cmd), stdin)) {
             break;
@@ -68,14 +75,9 @@ int main(void)
             break;
         }
 
-        memset(resp, 0, sizeof(resp));
-        ssize_t n = read(sock, resp, sizeof(resp) - 1);
-        if (n <= 0) {
-            printf("Server closed connection.\n");
-            break;
-        }
-        resp[n] = '\0';
+        int n = read(sock, resp, BUF_SIZE);
         printf("Server response: %s\n", resp);
+
 
         if (strcmp(cmd, "exit") == 0) {
             break;
